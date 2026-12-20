@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}CompSciTrail — Computing Science Toolkit{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="hero__eyebrow">Python &amp; Django Online Learning Platform</span>
+  <h1>Master Computer Science Step by Step with CompSciTrail</h1>
+  <p>
+    A centralized Computing Science Toolkit designed to help students learn programming,
+    algorithms, databases, and web development through structured tutorials, PDF notes,
+    video lectures, and AI-powered resource discovery.
+  </p>
+  <div class="hero__actions">
+    <a class="btn btn--hero-light" href="#learning-resources">Explore Learning Resources</a>
+    {% if user.is_authenticated %}
+      <a class="btn btn--hero-outline" href="{% url 'web-profile' %}">My Learning Profile</a>
+    {% else %}
+      <a class="btn btn--hero-outline" href="{% url 'web-register' %}">Create Free Student Account</a>
+    {% endif %}
+  </div>
+</section>
+
+<section id="about-platform" style="margin-bottom:26px;">
+  <div class="grid">
+    <div class="card" style="margin-bottom:0;">
+      <div class="feature-icon">01</div>
+      <h3 style="margin:0 0 6px;">Step-by-Step Learning Path</h3>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Topics are organized into Beginner, Intermediate, and Advanced levels so learners progress in a clear sequence.
+      </p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="feature-icon">02</div>
+      <h3 style="margin:0 0 6px;">Multi-Format Study Material</h3>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Read structured text tutorials, download PDF revision notes, and watch embedded video lectures in one place.
+      </p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="feature-icon">03</div>
+      <h3 style="margin:0 0 6px;">AI-Based Smart Tagging</h3>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Every resource is automatically tagged with relevant CS keywords and paired with AI-recommended next tutorials.
+      </p>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="feature-icon">04</div>
+      <h3 style="margin:0 0 6px;">Bookmarks &amp; Progress</h3>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Save important tutorials for later revision and track how many lessons you have completed per category.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% if announcements %}
+  <section class="card">
+    <h2 style="margin-top:0;">Latest Platform Updates</h2>
+    <ul style="margin-bottom:0;">
+      {% for item in announcements %}
+        <li><strong>{{ item.title }}:</strong> {{ item.summary }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if user.is_authenticated and category_progress %}
+  <section class="card">
+    <h2 style="margin-top:0;">Your Learning Progress</h2>
+    <div class="stats-grid" style="margin-bottom:0;">
+      {% for prog in category_progress %}
+        <div class="stat-box">
+          <div class="stat-box__value">{{ prog.done }}/{{ prog.total }}</div>
+          <div class="stat-box__label">{{ prog.name }} ({{ prog.percent }}%)</div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section id="learning-resources" class="card">
+  <h2 style="margin-top:0;">Browse by Level, Subject &amp; Smart Search</h2>
+
+  <div class="pill-row">
+    <strong style="align-self:center; font-size:0.88rem;">Level:</strong>
+    <a class="btn {% if not selected_level %}btn--primary{% else %}btn--secondary{% endif %}" href="?{% if selected_category %}category={{ selected_category }}&{% endif %}{% if search_query %}q={{ search_query|urlencode }}{% endif %}#learning-resources">All Levels</a>
+    <a class="btn {% if selected_level == 'Beginner' %}btn--primary{% else %}btn--secondary{% endif %}" href="?level=Beginner{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#learning-resources">1. Beginner</a>
+    <a class="btn {% if selected_level == 'Intermediate' %}btn--primary{% else %}btn--secondary{% endif %}" href="?level=Intermediate{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#learning-resources">2. Intermediate</a>
+    <a class="btn {% if selected_level == 'Advanced' %}btn--primary{% else %}btn--secondary{% endif %}" href="?level=Advanced{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#learning-resources">3. Advanced</a>
+  </div>
+
+  <div class="pill-row">
+    <strong style="align-self:center; font-size:0.88rem;">Subject:</strong>
+    <a class="btn {% if not selected_category %}btn--primary{% else %}btn--secondary{% endif %}" href="?{% if selected_level %}level={{ selected_level }}&{% endif %}{% if search_query %}q={{ search_query|urlencode }}{% endif %}#learning-resources">
+      All Subjects
+    </a>
+    {% for cat in categories %}
+      <a
+        class="btn {% if selected_category == cat.slug %}btn--primary{% else %}btn--secondary{% endif %}"
+        href="?category={{ cat.slug }}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}#learning-resources"
+      >
+        {{ cat.name }} ({{ cat.resources.count }})
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="{% url 'web-home' %}#learning-resources" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+    {% if selected_category %}
+      <input type="hidden" name="category" value="{{ selected_category }}" />
+    {% endif %}
+    {% if selected_level %}
+      <input type="hidden" name="level" value="{{ selected_level }}" />
+    {% endif %}
+    <input
+      type="text"
+      name="q"
+      value="{{ search_query }}"
+      placeholder="Smart search by title, subject, or topic (e.g. Django, SQL, Binary Search)..."
+      style="flex:1; min-width:220px; padding:10px 12px; border:1px solid var(--border); border-radius:8px;"
+    />
+    <button type="submit" class="btn btn--primary">Search</button>
+    {% if search_query or selected_tag or selected_category or selected_level %}
+      <a class="btn btn--secondary" href="{% url 'web-home' %}#learning-resources">Reset</a>
+    {% endif %}
+  </form>
+
+  {% if selected_tag %}
+    <p style="margin-top:12px;">
+      Filtering by AI Tag: <span class="tag">#{{ selected_tag }}</span>
+      <a href="{% url 'web-home' %}#learning-resources" style="margin-left:8px;">Clear</a>
+    </p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Learning Resources ({{ resources|length }})</h2>
+  {% if resources %}
+    <div class="grid">
+      {% for res in resources %}
+        <article class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="badge">{{ res.category.name }}</span>
+              <span class="badge">{{ res.difficulty }}</span>
+              <span class="badge">{{ res.get_resource_type_display }}</span>
+            </div>
+            <h3 style="margin:6px 0;">
+              <a href="{% url 'web-resource-detail' res.slug %}">{{ res.title }}</a>
+            </h3>
+            <p style="color:var(--muted); font-size:0.92rem;">{{ res.summary }}</p>
+            <div class="pill-row">
+              {% for tag in res.tags %}
+                <a class="tag" href="?tag={{ tag|urlencode }}#learning-resources">#{{ tag }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn--primary" href="{% url 'web-resource-detail' res.slug %}">Open Resource</a>
+            <div style="font-size:0.82rem; color:var(--muted);">
+              {% if res.id in completed_ids %}
+                <span class="badge" style="background:#dcfce7; color:#166534;">Completed</span>
+              {% endif %}
+              {% if res.id in bookmarked_ids %}
+                <span class="badge" style="background:#fef9c3; color:#854d0e;">Saved</span>
+              {% endif %}
+              <span>{{ res.view_count }} views</span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">No matching learning resources found.</div>
+  {% endif %}
+</section>
+{% endblock %}

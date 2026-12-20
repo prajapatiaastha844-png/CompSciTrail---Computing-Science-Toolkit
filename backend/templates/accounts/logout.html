@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Signed Out — CompSciTrail{% endblock %}
+
+{% block content %}
+<div class="card auth-card" style="text-align:center;">
+  {% if user.is_authenticated %}
+    <span class="badge" style="margin-bottom:10px;">Confirm Sign Out</span>
+    <h1 style="margin:6px 0 10px;">Sign out of CompSciTrail?</h1>
+    <p style="color:var(--muted);">
+      You are currently signed in as <strong>{{ user.username }}</strong>.
+    </p>
+    <form method="post" action="{% url 'web-logout' %}" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--primary">Yes, Sign Out</button>
+      <a class="btn btn--secondary" href="{% url 'web-home' %}">Cancel</a>
+    </form>
+  {% else %}
+    <span class="badge" style="background:#dcfce7; color:#166534; margin-bottom:10px;">Session Ended</span>
+    <h1 style="margin:6px 0 10px;">You Have Been Signed Out</h1>
+    <p style="color:var(--muted);">
+      Thank you for learning with <strong>CompSciTrail – Computing Science Toolkit</strong>.
+      Your bookmarks and progress are safely saved for your next visit.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+      <a class="btn btn--primary" href="{% url 'web-login' %}">Sign In Again</a>
+      <a class="btn btn--secondary" href="{% url 'web-home' %}">Back to Home Page</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

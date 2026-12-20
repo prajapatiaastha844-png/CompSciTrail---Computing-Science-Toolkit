@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — CompSciTrail{% endblock %}
+
+{% block content %}
+<h1>Admin Dashboard &amp; Analytics Overview</h1>
+
+<div class="stats-grid">
+  <div class="stat-box">
+    <div class="stat-box__value">{{ students_count }}</div>
+    <div class="stat-box__label">Registered Students</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-box__value">{{ categories_count }}</div>
+    <div class="stat-box__label">Categories</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-box__value">{{ resources_count }}</div>
+    <div class="stat-box__label">Uploaded Resources</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-box__value">{{ completions_count }}</div>
+    <div class="stat-box__label">Topic Completions</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2 style="margin-top:0;">Most-Read Topics (Analytics)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Topic</th><th>Category</th><th>Level</th><th>Views</th></tr>
+      </thead>
+      <tbody>
+        {% for item in top_resources %}
+          <tr>
+            <td><a href="{% url 'web-resource-detail' item.slug %}">{{ item.title }}</a></td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.difficulty }}</td>
+            <td><strong>{{ item.view_count }}</strong></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No resources yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2 style="margin-top:0;">Add Learning Category</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_category" />
+      <div class="field">
+        <label for="cat_name">Category Name</label>
+        <input id="cat_name" type="text" name="name" placeholder="e.g. Operating Systems" required />
+      </div>
+      <div class="field">
+        <label for="cat_desc">Description</label>
+        <input id="cat_desc" type="text" name="description" placeholder="Short description" />
+      </div>
+      <button type="submit" class="btn btn--primary">Create Category</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;">Add Multi-Format Resource (AI Auto-Tagging)</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_resource" />
+      <div class="field">
+        <label for="res_title">Title</label>
+        <input id="res_title" type="text" name="title" placeholder="e.g. Deadlocks in Operating Systems" required />
+      </div>
+      <div class="field">
+        <label for="res_cat">Category</label>
+        <select id="res_cat" name="category_id" required>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="res_type">Format</label>
+        <select id="res_type" name="resource_type">
+          <option value="tutorial">Text Tutorial</option>
+          <option value="pdf">PDF Notes</option>
+          <option value="video">Video Lecture</option>
+          <option value="guide">Step-by-Step Guide</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="res_diff">Difficulty Level</label>
+        <select id="res_diff" name="difficulty">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="res_summary">Summary</label>
+        <input id="res_summary" type="text" name="summary" placeholder="Short summary" />
+      </div>
+      <div class="field">
+        <label for="res_pdf">PDF Notes (Optional)</label>
+        <input id="res_pdf" type="file" name="pdf_file" accept=".pdf" />
+      </div>
+      <div class="field">
+        <label for="res_video">Video Lecture URL (Optional YouTube/Embed URL)</label>
+        <input id="res_video" type="url" name="video_url" placeholder="https://www.youtube.com/watch?v=..." />
+      </div>
+      <div class="field">
+        <label for="res_content">Content</label>
+        <textarea id="res_content" name="content" placeholder="Tutorial content (AI tags generated automatically on save)..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary">Publish &amp; Auto-Tag</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2 style="margin-top:0;">Manage Categories</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Slug</th><th>Resources</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+          <tr>
+            <td>{{ cat.name }}</td>
+            <td>{{ cat.slug }}</td>
+            <td>{{ cat.resources.count }}</td>
+            <td>
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_category" />
+                <input type="hidden" name="category_id" value="{{ cat.id }}" />
+                <button type="submit" class="btn btn--danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No categories yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0;">Manage Learning Resources</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Category</th><th>Format</th><th>Level</th><th>AI Tags</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for res in resources %}
+          <tr>
+            <td><a href="{% url 'web-resource-detail' res.slug %}">{{ res.title }}</a></td>
+            <td>{{ res.category.name }}</td>
+            <td>{{ res.get_resource_type_display }}</td>
+            <td>{{ res.difficulty }}</td>
+            <td>
+              {% for tag in res.tags %}
+                <span class="tag">#{{ tag }}</span>
+              {% endfor %}
+            </td>
+            <td style="white-space:nowrap;">
+              <a class="btn btn--secondary" href="{% url 'web-admin-edit-resource' res.id %}">Edit</a>
+              <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_resource" />
+                <input type="hidden" name="resource_id" value="{{ res.id }}" />
+                <button type="submit" class="btn btn--danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No learning resources yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0;">Registered Users</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email|default:"—" }}</td>
+            <td>{% if u.is_staff %}Admin{% else %}Student{% endif %}</td>
+            <td>{% if u.is_active %}Active{% else %}Disabled{% endif %}</td>
+            <td>
+              {% if u != user %}
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_user" />
+                  <input type="hidden" name="user_id" value="{{ u.id }}" />
+                  <button type="submit" class="btn btn--secondary">
+                    {% if u.is_active %}Disable{% else %}Enable{% endif %}
+                  </button>
+                </form>
+              {% else %}
+                <span class="badge">Current Admin</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Edit Resource — CompSciTrail{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'web-admin-panel' %}">&larr; Back to Admin Dashboard</a></p>
+
+<section class="card" style="max-width:720px;">
+  <h1 style="margin-top:0;">Edit Resource: {{ resource.title }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_title">Title</label>
+      <input id="id_title" type="text" name="title" value="{{ resource.title }}" required />
+    </div>
+    <div class="field">
+      <label for="id_category">Category</label>
+      <select id="id_category" name="category_id" required>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if cat.id == resource.category_id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="id_type">Format</label>
+      <select id="id_type" name="resource_type">
+        <option value="tutorial" {% if resource.resource_type == "tutorial" %}selected{% endif %}>Text Tutorial</option>
+        <option value="pdf" {% if resource.resource_type == "pdf" %}selected{% endif %}>PDF Notes</option>
+        <option value="video" {% if resource.resource_type == "video" %}selected{% endif %}>Video Lecture</option>
+        <option value="guide" {% if resource.resource_type == "guide" %}selected{% endif %}>Step-by-Step Guide</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="id_diff">Difficulty</label>
+      <select id="id_diff" name="difficulty">
+        <option value="Beginner" {% if resource.difficulty == "Beginner" %}selected{% endif %}>Beginner</option>
+        <option value="Intermediate" {% if resource.difficulty == "Intermediate" %}selected{% endif %}>Intermediate</option>
+        <option value="Advanced" {% if resource.difficulty == "Advanced" %}selected{% endif %}>Advanced</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="id_summary">Summary</label>
+      <input id="id_summary" type="text" name="summary" value="{{ resource.summary }}" />
+    </div>
+    <div class="field">
+      <label for="id_video">Video Lecture URL</label>
+      <input id="id_video" type="url" name="video_url" value="{{ resource.video_url }}" />
+    </div>
+    <div class="field">
+      <label for="id_pdf">Replace PDF Notes (Optional)</label>
+      <input id="id_pdf" type="file" name="pdf_file" accept=".pdf" />
+    </div>
+    <div class="field">
+      <label for="id_content">Content</label>
+      <textarea id="id_content" name="content" required>{{ resource.content }}</textarea>
+    </div>
+    <button type="submit" class="btn btn--primary">Update &amp; Re-Tag with AI</button>
+  </form>
+</section>
+{% endblock %}

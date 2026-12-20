@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CompSciTrail{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+  <span class="badge" style="margin-bottom:8px;">Student &amp; Admin Portal</span>
+  <h1 style="margin:4px 0 6px;">Sign In to CompSciTrail</h1>
+  <p style="color:var(--muted); margin-top:0;">
+    Access your saved bookmarks, track learning progress, and explore AI-tagged Computer Science tutorials.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_username">Username</label>
+      <input id="id_username" type="text" name="username" placeholder="Enter your username" required />
+    </div>
+    <div class="field">
+      <label for="id_password">Password</label>
+      <input id="id_password" type="password" name="password" placeholder="Enter your password" required />
+    </div>
+    <button type="submit" class="btn btn--primary" style="width:100%;">Sign In</button>
+  </form>
+
+  <div class="demo-box">
+    <strong>Demo Credentials:</strong><br />
+    Student: <code>student</code> / <code>Student@12345</code><br />
+    Admin: <code>admin</code> / <code>Admin@12345</code>
+  </div>
+
+  <p style="margin-bottom:0; margin-top:16px; color:var(--muted); text-align:center;">
+    New to CompSciTrail? <a href="{% url 'web-register' %}">Create a free account</a>
+  </p>
+</div>
+{% endblock %}

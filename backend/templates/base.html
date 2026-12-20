@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CompSciTrail — Computing Science Toolkit{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <header class="navbar">
+    <a class="navbar__brand" href="{% url 'web-home' %}">
+      <span class="navbar__logo">CS</span>
+      <span>CompSciTrail</span>
+    </a>
+    <nav class="navbar__links">
+      <a class="navbar__link" href="{% url 'web-home' %}">Home</a>
+      <a class="navbar__link" href="{% url 'web-home' %}#learning-resources">Resources</a>
+      <a class="navbar__link" href="{% url 'web-home' %}#about-platform">About</a>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a class="navbar__link" href="{% url 'web-admin-panel' %}">Admin Dashboard</a>
+        {% endif %}
+        <a class="navbar__link" href="{% url 'web-profile' %}">Profile ({{ user.username }})</a>
+        <form method="post" action="{% url 'web-logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--secondary">Logout</button>
+        </form>
+      {% else %}
+        <a class="btn btn--secondary" href="{% url 'web-login' %}">Sign In</a>
+        <a class="btn btn--primary" href="{% url 'web-register' %}">Get Started</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="flash {% if message.tags %}flash--{{ message.tags }}{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div>
+        <h4>CompSciTrail – Computing Science Toolkit</h4>
+        <p style="margin:0; font-size:0.88rem;">
+          A structured Python &amp; Django online learning platform for Computer Science
+          tutorials, PDF notes, video lectures, and AI-based resource tagging.
+        </p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="{% url 'web-home' %}">Home &amp; Learning Portal</a></li>
+          <li><a href="{% url 'web-home' %}?level=Beginner">Beginner Path</a></li>
+          <li><a href="{% url 'web-home' %}?level=Intermediate">Intermediate Path</a></li>
+          <li><a href="{% url 'web-home' %}?level=Advanced">Advanced Path</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'web-profile' %}">My Learning Profile</a></li>
+            {% if user.is_staff %}
+              <li><a href="{% url 'web-admin-panel' %}">Admin Dashboard</a></li>
+            {% endif %}
+            <li><a href="{% url 'web-logout' %}">Logout</a></li>
+          {% else %}
+            <li><a href="{% url 'web-login' %}">Student / Admin Sign In</a></li>
+            <li><a href="{% url 'web-register' %}">Create Free Account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      &copy; 2026 CompSciTrail – Computing Science Toolkit &middot; Built with Python &amp; Django
+    </div>
+  </footer>
+</body>
+</html>

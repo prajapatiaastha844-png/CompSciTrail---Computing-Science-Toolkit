@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register — CompSciTrail{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:460px; margin:24px auto;">
+  <h1 style="margin-top:0;">Create Student Account</h1>
+  <form method="post">
+    {% csrf_token %}
+    <div class="field">
+      <label for="id_username">Username</label>
+      <input id="id_username" type="text" name="username" required />
+    </div>
+    <div class="field">
+      <label for="id_email">Email</label>
+      <input id="id_email" type="email" name="email" placeholder="student@example.com" />
+    </div>
+    <div class="field">
+      <label for="id_first_name">First Name</label>
+      <input id="id_first_name" type="text" name="first_name" />
+    </div>
+    <div class="field">
+      <label for="id_password">Password</label>
+      <input id="id_password" type="password" name="password" minlength="8" required />
+    </div>
+    <button type="submit" class="btn btn--primary" style="width:100%;">Register</button>
+  </form>
+  <p style="margin-bottom:0; margin-top:14px; color:var(--muted);">
+    Already have an account? <a href="{% url 'web-login' %}">Sign in</a>
+  </p>
+</div>
+{% endblock %}
